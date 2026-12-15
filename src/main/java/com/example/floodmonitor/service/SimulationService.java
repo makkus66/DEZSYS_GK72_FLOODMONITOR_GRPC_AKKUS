@@ -12,6 +12,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Random;
@@ -23,14 +24,20 @@ public class SimulationService {
     private final StationRepository stationRepository;
     private final MeasurementRepository measurementRepository;
     private final WarningLevelService warningLevelService;
+    private final MeasurementPublisher measurementPublisher;
+    private final Clock clock;
     private final Random random = new Random();
 
     public SimulationService(StationRepository stationRepository,
                              MeasurementRepository measurementRepository,
-                             WarningLevelService warningLevelService) {
+                             WarningLevelService warningLevelService,
+                             MeasurementPublisher measurementPublisher,
+                             Clock clock) {
         this.stationRepository = stationRepository;
         this.measurementRepository = measurementRepository;
         this.warningLevelService = warningLevelService;
+        this.measurementPublisher = measurementPublisher;
+        this.clock = clock;
     }
 
     @Scheduled(fixedRateString = "${simulation.interval:10000}")
@@ -43,6 +50,7 @@ public class SimulationService {
             Measurement next = nextMeasurement(station, previous);
             next.setWarningLevel(warningLevelService.calculate(station, next));
             measurementRepository.save(next);
+            measurementPublisher.publish(next);   // an gRPC-Abonnenten weitergeben
             log.info("{}: waterLevel={} cm, flowRate={} m3/s, rainfall={} mm/h, battery={} %, status={}, warningLevel={}",
                     next.getStationId(), next.getWaterLevel(), next.getFlowRate(),
                     next.getRainfall(), next.getBatteryLevel(), next.getStatus(), next.getWarningLevel());
@@ -92,7 +100,7 @@ public class SimulationService {
 
         return new Measurement(
                 station.getId(),
-                Instant.now().truncatedTo(ChronoUnit.SECONDS),
+                Instant.now(clock).truncatedTo(ChronoUnit.SECONDS),
                 round(waterLevel),
                 round(flowRate),
                 round(rainfall),
