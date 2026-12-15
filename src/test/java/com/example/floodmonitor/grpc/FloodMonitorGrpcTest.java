@@ -197,6 +197,11 @@ class FloodMonitorGrpcTest {
         assertEquals("Wien Reichsbrücke", station.getName());
         assertEquals("Donau", station.getRiver());
     }
+    @Test
+    void stationContainsCurrentWarningLevel() {
+        Station station = blockingStub.getStation(GetStationRequest.newBuilder().setStationId("ST-001").build());
+        assertEquals(WarningLevel.WARNING_LEVEL_NORMAL, station.getCurrentWarningLevel());
+    }
 
     @Test
     void unknownStationReturnsNotFound() {

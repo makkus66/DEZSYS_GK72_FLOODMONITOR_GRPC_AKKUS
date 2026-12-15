@@ -59,7 +59,8 @@ public class FloodMonitorGrpcService extends FloodMonitorServiceGrpc.FloodMonito
 
         ListStationsResponse.Builder response = ListStationsResponse.newBuilder();
         stationService.findStations(river, isActive, warningLevel)
-                .forEach(station -> response.addStations(mapper.toProto(station)));
+                .forEach(station -> response.addStations(
+                        mapper.toProto(station, stationService.currentWarningLevel(station))));
 
         responseObserver.onNext(response.build());
         responseObserver.onCompleted();
@@ -68,8 +69,8 @@ public class FloodMonitorGrpcService extends FloodMonitorServiceGrpc.FloodMonito
     @Override
     public void getStation(GetStationRequest request, StreamObserver<Station> responseObserver) {
         String stationId = requireNotBlank(request.getStationId(), "station_id");
-        responseObserver.onNext(mapper.toProto(stationService.getStation(stationId)));
-        responseObserver.onCompleted();
+        com.example.floodmonitor.model.Station station = stationService.getStation(stationId);
+        responseObserver.onNext(mapper.toProto(station, stationService.currentWarningLevel(station)));        responseObserver.onCompleted();
     }
 
     @Override

@@ -64,6 +64,7 @@ message Station {
   double critical_water_level = 7;  // cm
   bool is_active = 8;
   StationStatus status = 9;
+  WarningLevel current_warning_level = 10;  // neu: abwärtskompatibel hinzugefügt
 }
 
 message Measurement {

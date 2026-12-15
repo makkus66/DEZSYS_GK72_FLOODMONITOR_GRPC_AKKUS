@@ -153,4 +153,10 @@ public class GrpcMapper {
                 proto.getWarningLevel() == com.example.floodmonitor.grpc.v1.WarningLevel.WARNING_LEVEL_UNSPECIFIED
                         ? null : toDomainFilter(proto.getWarningLevel()));
     }
+    /** Station inklusive der aktuell berechneten Warnstufe (Feld 10, später hinzugefügt). */
+    public com.example.floodmonitor.grpc.v1.Station toProto(Station station, WarningLevel currentWarningLevel) {
+        return toProto(station).toBuilder()
+                .setCurrentWarningLevel(toProto(currentWarningLevel))
+                .build();
+    }
 }

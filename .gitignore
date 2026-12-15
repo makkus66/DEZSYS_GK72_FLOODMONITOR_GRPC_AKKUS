@@ -9,3 +9,4 @@ __pycache__/
 client/*_pb2.py
 client/*_pb2.pyi
 client/*_pb2_grpc.py
+client/old_client/

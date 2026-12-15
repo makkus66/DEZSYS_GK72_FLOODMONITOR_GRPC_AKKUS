@@ -55,11 +55,8 @@ def format_time(ts):
 def print_station(s):
     print(f"{s.id:<7} {s.name:<24} {s.river:<8} aktiv={'ja' if s.is_active else 'nein':<4} "
           f"status={status_name(s.status):<11} "
-          f"Grenzen {s.normal_water_level:.0f}/{s.warning_water_level:.0f}/{s.critical_water_level:.0f} cm")
-
-
-MEASUREMENT_HEADER = (f"{'Station':<7}  {'Zeitpunkt':<19}  {'Wasserstand':>11}  {'Durchfluss':>13}  "
-                      f"{'Niederschlag':>12}  {'Akku':>5}  {'Status':<11}  Warnstufe")
+          f"Grenzen {s.normal_water_level:.0f}/{s.warning_water_level:.0f}/{s.critical_water_level:.0f} cm  "
+          f"aktuell={level_name(s.current_warning_level)}")
 
 
 def print_measurement(m):
